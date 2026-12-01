@@ -203,6 +203,8 @@ const texte = (...valeurs) => valeurs
     .filter(Boolean)
     .join(' ');
 
+const lienScan = (terrain) => terrain?.fichierPDF || terrain?.titulaire?.fichierPDF || '';
+
 const rowsToExport = (rows) => rows.map((terrain, index) => ({
     'N°': index + 1,
     'N° dossier': terrain.dossier?.txt_num_dossier || '',
@@ -544,8 +546,8 @@ function detailsTerrain(terrain) {
                                         </dl>
                                         <div class="mt-3 flex items-center justify-between gap-3">
                                             <a
-                                                v-if="terrain.titulaire?.fichierPDF"
-                                                :href="`/storage/${terrain.titulaire.fichierPDF}`"
+                                                v-if="lienScan(terrain)"
+                                                :href="`/storage/${lienScan(terrain)}`"
                                                 target="_blank"
                                                 class="inline-flex items-center gap-2 text-sm font-semibold text-primary underline"
                                             >
@@ -685,9 +687,9 @@ function detailsTerrain(terrain) {
                                             <td class="px-2 py-1 text-xs border whitespace-nowrap">{{ telephoneRepresentant(terrain.titulaire) }}</td>
                                             <td class="px-2 py-1 text-xs border whitespace-nowrap">{{ formatDate(terrain.evaluations_terrains?.dt_dateEvaluation) || '' }}</td>
                                             <td class="px-2 py-1 text-xs border whitespace-nowrap">
-                                                <a 
-                                                    v-if="terrain.titulaire?.fichierPDF"
-                                                    :href="`/storage/${terrain.titulaire.fichierPDF}?t=${Date.now()}`"
+                                                <a
+                                                    v-if="lienScan(terrain)"
+                                                    :href="`/storage/${lienScan(terrain)}?t=${Date.now()}`"
                                                     target="_blank"
                                                     class="text-blue-500 underline flex justify-center items-center"
                                                 > 

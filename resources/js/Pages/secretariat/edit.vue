@@ -480,7 +480,7 @@ const form = useForm({
   txt_telephonePA: terrain?.titulaire?.txt_telephonePA || "",
   txt_emailPA: terrain?.titulaire?.txt_emailPA || "",
   txt_ministereTutelePA: terrain?.titulaire?.txt_ministereTutelePA || "",
-  fichierPDF: terrain?.titulaire?.fichierPDF || null,
+  fichierPDF: terrain?.fichierPDF || terrain?.titulaire?.fichierPDF || null,
   // Muration  
  
   slt_titulaireMutation: mutationSource.slt_titulaireMutation || "",

@@ -37,7 +37,8 @@ class Terrain extends Model
         'slt_arrondissement',
         'slt_commune',
         'reference_cadastrale_id',
-        'titulaire_id', 
+        'titulaire_id',
+        'fichierPDF',
     ];
 
     public function evaluations_cours_amenagees()
