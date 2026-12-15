@@ -28,10 +28,14 @@ class User extends Authenticatable
 
     public const FONCTIONS = [
         'Chef de Bureau',
+        'Secrétaire',
         'Géomètre',
+        'Géomaticien',
+        'Agent Administratif',
         'Agent',
         'Particulier',
-        'Secrétaire',
+        'Benevole',
+        'Stagiaire',
     ];
 
     public const FONCTION_CHEF_DE_BUREAU = 'Chef de Bureau';

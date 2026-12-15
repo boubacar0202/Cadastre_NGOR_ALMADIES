@@ -10,6 +10,7 @@ import { route } from 'ziggy-js'
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
 const isAdmin = computed(() => user.value?.role === 'admin');
+const peut = (cle) => isAdmin.value || page.props.auth?.capacites?.[cle] === true;
 const dossiersEnCours = computed(() => Number(page.props.dossiers_en_cours || 0));
 const isMenuOpen = ref((() => {
     if (typeof window === 'undefined' || window.innerWidth < 768) return false;
@@ -231,7 +232,7 @@ onUnmounted(() => {
                                 Accueil
                             </NavLink>
                             
-                            <NavLink :href="route('secretariat.create')" :active="route().current('secretariat.create')" 
+                            <NavLink v-if="peut('dossier')" :href="route('secretariat.create')" :active="route().current('secretariat.create')" 
                                 class="hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:text-1xl hover:font-bold p-2 
                                 rounded-xl text-lg text-primary-txt flex items-center" :class="{'border-primary-menu': route().current('secretariat.create')}">
@@ -242,7 +243,7 @@ onUnmounted(() => {
                                 Enregistrer Dossier
                             </NavLink>
  
-                            <NavLink :href="route('arrivee.create')" :active="route().current('arrivee.create') || route().current('arrivee.edit')"
+                            <NavLink v-if="peut('courrier')" :href="route('arrivee.create')" :active="route().current('arrivee.create') || route().current('arrivee.edit')"
                                 class="hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:text-1xl hover:font-bold p-2
                                 rounded-xl text-lg text-primary-txt flex items-center" :class="{'border-primary-menu': route().current('arrivee.create') || route().current('arrivee.edit')}">
@@ -253,7 +254,7 @@ onUnmounted(() => {
                                 Enregistrement Arrivées
                             </NavLink>
   
-                            <NavLink :href="route('depart.create')" :active="route().current('depart.create') || route().current('depart.edit')"
+                            <NavLink v-if="peut('courrier')" :href="route('depart.create')" :active="route().current('depart.create') || route().current('depart.edit')"
                                 class="hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:text-1xl hover:font-bold p-2
                                 rounded-xl text-lg text-primary-txt flex items-center" :class="{'border-primary-menu': route().current('depart.create') || route().current('depart.edit')}">
@@ -265,7 +266,7 @@ onUnmounted(() => {
                                 Enregistrement Départs
                             </NavLink> 
                             
-                            <NavLink :href="route('geometre.create')" :active="route().current('geometre.create')" 
+                            <NavLink v-if="peut('enquete')" :href="route('geometre.create')" :active="route().current('geometre.create')" 
                                 class="hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:text-1xl hover:font-bold p-2 
                                 rounded-xl text-lg text-primary-txt flex items-center" :class="{'border-primary-menu': route().current('geometre.create')}">
@@ -276,7 +277,7 @@ onUnmounted(() => {
                                 Enquête Cadastrale
                             </NavLink>
                             
-                            <NavLink :href="route('matriceCadastrale.create')" :active="route().current('matriceCadastrale.create')" 
+                            <NavLink v-if="peut('matrice')" :href="route('matriceCadastrale.create')" :active="route().current('matriceCadastrale.create')" 
                                 class="hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:text-1xl hover:font-bold p-2 
                                 rounded-xl text-lg text-primary-txt flex items-center" :class="{'border-primary-menu': route().current('matriceCadastrale.create')}">
@@ -289,7 +290,7 @@ onUnmounted(() => {
                                 Matrice Cadastrale
                             </NavLink>
                          
-                            <NavLink :href="route('mutation.create')" :active="route().current('mutation.create')" 
+                            <NavLink v-if="peut('mutations')" :href="route('mutation.create')" :active="route().current('mutation.create')" 
                                 class="hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:text-1xl hover:font-bold p-2 
                                 rounded-xl text-lg text-primary-txt flex items-center" :class="{'border-primary-menu': route().current('mutation.create')}">
@@ -300,7 +301,7 @@ onUnmounted(() => {
                                 Mutations
                             </NavLink>
  
-                            <NavLink
+                            <NavLink v-if="isAdmin"
                                     :href="route('lotissement.index')" :active="(route().current() || '') === 'lotissement.index'"
                                     class="relative hover:bg-primary-dark hover:text-white hover:font-bold hover:text-1xl p-2 
                                     rounded-xl text-lg text-primary-txt flex items-center"
@@ -313,7 +314,7 @@ onUnmounted(() => {
                                 Liste lotissements
                             </NavLink>
  
-                            <NavLink 
+                            <NavLink v-if="peut('mutations')" 
                                     :href="route('mutation.index')" :active="route().current('mutation.index')"
                                     class="relative hover:bg-primary-dark hover:text-white hover:font-bold hover:text-1xl p-2 
                                     rounded-xl text-lg text-primary-txt flex items-center"
@@ -326,7 +327,7 @@ onUnmounted(() => {
                                 Registre Mutations
                             </NavLink>
                              
-                            <NavLink :href="route('instance.create')" :active="route().current('instance.create')"
+                            <NavLink v-if="peut('courrier')" :href="route('instance.create')" :active="route().current('instance.create')"
                                 class="hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:text-1xl hover:font-bold p-2
                                 rounded-xl text-lg text-primary-txt flex items-center" :class="{'border-primary-menu': route().current('instance.create')}">
@@ -337,7 +338,7 @@ onUnmounted(() => {
                                 Courriers Instances
                             </NavLink>
 
-                            <NavLink :href="route('instancearrivee.create')" :active="route().current('instancearrivee.create')"
+                            <NavLink v-if="peut('courrier')" :href="route('instancearrivee.create')" :active="route().current('instancearrivee.create')"
                                 class="hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:text-1xl hover:font-bold p-2
                                 rounded-xl text-lg text-primary-txt flex items-center" :class="{'border-primary-menu': route().current('instancearrivee.create')}">
@@ -348,7 +349,7 @@ onUnmounted(() => {
                                 Base Courriers Arrivées
                             </NavLink>
 
-                            <NavLink :href="route('instancedepart.create')" :active="route().current('instancedepart.create')"
+                            <NavLink v-if="peut('courrier')" :href="route('instancedepart.create')" :active="route().current('instancedepart.create')"
                                 class="hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:text-1xl hover:font-bold p-2
                                 rounded-xl text-lg text-primary-txt flex items-center" :class="{'border-primary-menu': route().current('instancedepart.create')}">
@@ -359,7 +360,7 @@ onUnmounted(() => {
                                 Base Courriers Départs
                             </NavLink>
                             
-                            <NavLink :href="route('donnee.create')" :active="route().current('donnee.create')" 
+                            <NavLink v-if="peut('donnees')" :href="route('donnee.create')" :active="route().current('donnee.create')" 
                                 class="hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:text-1xl hover:font-bold p-2 
                                 rounded-xl text-lg text-primary-txt flex items-center" :class="{'border-primary-menu': route().current('donnee.create')}">
@@ -371,7 +372,7 @@ onUnmounted(() => {
                                 Base de Données
                             </NavLink>
                             
-                            <NavLink :href="route('plan.create')" :active="route().current('plan.create')" 
+                            <NavLink v-if="peut('plan')" :href="route('plan.create')" :active="route().current('plan.create')" 
                                 class="relative hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:text-1xl hover:font-bold p-2 
                                 rounded-xl text-lg text-primary-txt flex items-center" :class="{'border-primary-menu': route().current('plan.create')}">
@@ -392,7 +393,7 @@ onUnmounted(() => {
                                 Plan
                             </NavLink>
                             
-                            <NavLink :href="isAdmin ? route('traitementDossier.index') : route('traitementDossier.create')" :active="route().current('traitementDossier.index') || route().current('traitementDossier.create')" 
+                            <NavLink v-if="peut('traitement')" :href="isAdmin ? route('traitementDossier.index') : route('traitementDossier.create')" :active="route().current('traitementDossier.index') || route().current('traitementDossier.create')" 
                                 class="relative hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:text-1xl hover:font-bold p-2 
                                 rounded-xl text-lg text-primary-txt flex w-full items-center" :class="{'border-primary-menu': route().current('traitementDossier.index') || route().current('traitementDossier.create')}">
@@ -412,7 +413,7 @@ onUnmounted(() => {
                             </NavLink>
                             
                             <!-- Paramètres : visible uniquement pour les administrateurs -->
-                            <template v-if="isAdmin">
+                            <template v-if=\"isAdmin || peut('pilotage')\">
                             <div
                                 class="relative h-10 hover:bg-primary-dark hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:font-bold hover:text-1xl 
@@ -420,7 +421,7 @@ onUnmounted(() => {
                                 :class="{'border-primary-menu': route().current().startsWith('parametre.') || isSettingsOpen}"
                             >
                                 <NavLink 
-                                    :href="route('parametre.admin')" 
+                                    :href="isAdmin ? route('parametre.admin') : route('parametre.trimestre.create')" 
                                     :active="route().current().startsWith('parametre.')"
                                     class="hover:text-white text-md text-primary-txt h-10"
                                 >
@@ -438,7 +439,7 @@ onUnmounted(() => {
                             </div>
 
                             <div v-show="isSettingsOpen" class="ml-5 mt-1 space-y-0.5">
-                                <NavLink
+                                <NavLink v-if="isAdmin"
                                     :href="route('parametre.admin')" :active="route().current('parametre.admin')"
                                     class="relative hover:bg-primary-dark hover:text-white hover:font-bold hover:text-1xl p-2 
                                     rounded-xl text-lg text-primary-txt flex items-center justify-between"
@@ -452,7 +453,7 @@ onUnmounted(() => {
                                     Comptes
                                 </NavLink>
 
-                                <NavLink
+                                <NavLink v-if="isAdmin"
                                     :href="route('parametre.user')" :active="route().current('parametre.user')"
                                     class="relative hover:bg-primary-dark hover:text-white hover:font-bold hover:text-1xl p-2 
                                     rounded-xl text-lg text-primary-txt flex items-center justify-between"
@@ -466,7 +467,7 @@ onUnmounted(() => {
                                     Utilisateurs
                                 </NavLink>
 
-                                <NavLink :href="route('parametre.lotissement.create')" :active="route().current('parametre.lotissement.create')"
+                                <NavLink v-if="isAdmin" :href="route('parametre.lotissement.create')" :active="route().current('parametre.lotissement.create')"
                                     class="relative hover:bg-primary-dark hover:text-white hover:font-bold hover:text-1xl p-2 
                                     rounded-xl text-lg text-primary-txt flex items-center"
                                 >
@@ -483,7 +484,7 @@ onUnmounted(() => {
                                     Ajouter/Lotissements
                                 </NavLink>
  
-                                <NavLink :href="route('parametre.pointDensifier.createPoint')" :active="route().current('parametre.pointDensifier.createPoint')"
+                                <NavLink v-if="isAdmin" :href="route('parametre.pointDensifier.createPoint')" :active="route().current('parametre.pointDensifier.createPoint')"
                                     class="relative hover:bg-primary-dark hover:text-white hover:font-bold hover:text-1xl p-2 
                                     rounded-xl text-lg text-primary-txt flex items-center"
                                 >
@@ -503,7 +504,7 @@ onUnmounted(() => {
                                     Ajouter/Points
                                 </NavLink>
  
-                                <NavLink :href="route('parametre.service.create')"
+                                <NavLink v-if="isAdmin" :href="route('parametre.service.create')"
                                     :active="route().current('parametre.service.create') || route().current('parametre.service.edit')"
                                     class="hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                     hover:shadow-lg hover:scale-[1.02] hover:text-white hover:text-1xl hover:font-bold p-2
@@ -529,7 +530,7 @@ onUnmounted(() => {
                                     Trimestres
                                 </NavLink>
 
-                                <NavLink :href="route('parametre.bareme.index')"
+                                <NavLink v-if="isAdmin" :href="route('parametre.bareme.index')"
                                     :active="route().current('parametre.bareme.index')"
                                     class="hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                     hover:shadow-lg hover:scale-[1.02] hover:text-white hover:text-1xl hover:font-bold p-2
@@ -559,7 +560,7 @@ onUnmounted(() => {
                                     Evalutation
                                 </NavLink>
 
-                                <NavLink
+                                <NavLink v-if="isAdmin"
                                     :href="route('parametre.evaluation.user')" :active="route().current('parametre.evaluation.user')"
                                     class="relative hover:bg-primary-dark hover:text-white hover:font-bold hover:text-1xl p-2
                                     rounded-xl text-lg text-primary-txt flex items-center"

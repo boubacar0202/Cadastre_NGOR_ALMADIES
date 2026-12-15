@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\AttributionDossier;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Support\Acces;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -36,6 +37,7 @@ class HandleInertiaRequests extends Middleware
             'csrf_token' => csrf_token(),   
             'auth' => [
                 'user' => $request->user(),
+                'capacites' => Acces::tableau($request->user()),
             ],
             'flash' => [
                 'success' => $request->session()->get('success'),

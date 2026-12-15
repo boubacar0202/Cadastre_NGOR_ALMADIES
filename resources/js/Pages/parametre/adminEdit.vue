@@ -27,10 +27,14 @@ const roleOptions = [
 
 const fonctions = [
     { label: "Chef de Bureau", value: "Chef de Bureau" },
+    { label: "Secrétaire", value: "Secrétaire" },
     { label: "Géomètre", value: "Géomètre" },
+    { label: "Géomaticien", value: "Géomaticien" },
+    { label: "Agent Administratif", value: "Agent Administratif" },
     { label: "Agent", value: "Agent" },
     { label: "Particulier", value: "Particulier" },
-    { label: "Secrétaire", value: "Secrétaire" },
+    { label: "Benevole", value: "Benevole" },
+    { label: "Stagiaire", value: "Stagiaire" },
 ];
 
 const form = useForm({

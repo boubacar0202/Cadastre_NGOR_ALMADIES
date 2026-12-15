@@ -67,7 +67,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth'])
     ->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'capacite'])->group(function () {
     Route::get('/storage/{path}', [CourrierPdfController::class, 'show'])
         ->where('path', 'courrier(arrivee|depart)/.*')
         ->name('courrier.pdf');
@@ -219,11 +219,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/adminEdit/{id}', [ParametreController::class, 'editUser'])->name('parametre.admin.edit');  
         Route::put('/admin/update/{id}', [ParametreController::class, 'updateUser'])->name('parametre.updateUser');
         
-        // 📋 Mutations
-        Route::get('/mutation', [ParametreController::class, 'mutation'])->name('parametre.mutation');
-        Route::get('/mutationEdit/{id}', [ParametreController::class, 'editMutation'])->name('parametre.mutation.edit');
-        Route::put('/mutation/update/{id}', [MutationController::class, 'update'])->name('parametre.updateMutation'); 
-        Route::delete('/mutation/destroy/{id}', [ParametreController::class, 'destroyMutation'])->name('parametre.mutation.destroy'); 
  
         // 🏘️ Points
         Route::get('/pointDensifier/createPoint', [ParametreController::class, 'createPoint'])->name('parametre.pointDensifier.createPoint'); 
@@ -238,13 +233,10 @@ Route::middleware('auth')->group(function () {
         });
   
         // 🔑 Vérification de code
-        Route::post('/code/verifyLotissement', [CodeAccesController::class, 'verifyLotissement'])->name('code.verifyLotissement'); 
         Route::post('/code/verifyPoint', [CodeAccesController::class, 'verifyPoint'])->name('code.verifyPoint'); 
         
         // 📊 Chart / Évaluation - Page des graphiques
-        Route::get('/chart', [ParametreController::class, 'chart'])->name('parametre.chart');
         Route::get('/evaluation-user', [TraitementDossierController::class, 'evaluation'])->name('parametre.evaluation.user');
-        Route::get('/recherche-avancee', [RechercheAvanceeController::class, 'create'])->name('parametre.rechercheAvancee.create');
 
         // Recueil de textes
         Route::get('/service/create', [ServiceController::class, 'create'])->name('parametre.service.create');
@@ -253,9 +245,6 @@ Route::middleware('auth')->group(function () {
         Route::put('/service/{service}', [ServiceController::class, 'update'])->name('parametre.service.update');
         Route::delete('/service/{service}', [ServiceController::class, 'destroy'])->name('parametre.service.destroy');
 
-        // Trimestres
-        Route::get('/trimestre/create', [TrimestreController::class, 'create'])->name('parametre.trimestre.create');
-
         // Barèmes d'évaluation
         Route::get('/bareme', [BaremeEvaluationController::class, 'index'])->name('parametre.bareme.index');
         Route::post('/bareme', [BaremeEvaluationController::class, 'store'])->name('parametre.bareme.store');
@@ -263,11 +252,24 @@ Route::middleware('auth')->group(function () {
         Route::delete('/bareme/{bareme}', [BaremeEvaluationController::class, 'destroy'])->name('parametre.bareme.destroy');
     });
 
+    Route::prefix('parametre')->group(function () {
+        Route::get('/mutation', [ParametreController::class, 'mutation'])->name('parametre.mutation');
+        Route::get('/mutationEdit/{id}', [ParametreController::class, 'editMutation'])->name('parametre.mutation.edit');
+        Route::put('/mutation/update/{id}', [MutationController::class, 'update'])->name('parametre.updateMutation'); 
+        Route::delete('/mutation/destroy/{id}', [ParametreController::class, 'destroyMutation'])->name('parametre.mutation.destroy'); 
+        Route::post('/code/verifyLotissement', [CodeAccesController::class, 'verifyLotissement'])->name('code.verifyLotissement'); 
+        Route::get('/chart', [ParametreController::class, 'chart'])->name('parametre.chart');
+        Route::get('/recherche-avancee', [RechercheAvanceeController::class, 'create'])->name('parametre.rechercheAvancee.create');
+        Route::get('/trimestre/create', [TrimestreController::class, 'create'])->name('parametre.trimestre.create');
+    });
+
     // ✅ Routes API pour les graphiques d'évaluation — réservé aux administrateurs
+    Route::get('/api/chart-data', [ParametreController::class, 'getChartData'])->name('api.chart.data');
+    Route::get('/api/stats', [ParametreController::class, 'getStatsData'])->name('api.stats');
+    Route::get('/api/cession-data', [ParametreController::class, 'getCessionData'])->name('api.cession.data');
+
+    // Évaluation des agents — réservée aux administrateurs
     Route::middleware('role:admin')->group(function () {
-        Route::get('/api/chart-data', [ParametreController::class, 'getChartData'])->name('api.chart.data');
-        Route::get('/api/stats', [ParametreController::class, 'getStatsData'])->name('api.stats');
-        Route::get('/api/cession-data', [ParametreController::class, 'getCessionData'])->name('api.cession.data');
         Route::get('/api/evaluation-utilisateur', [ParametreController::class, 'getEvaluationUtilisateur'])->name('api.evaluation.utilisateur');
         Route::delete('/api/evaluation-utilisateur/{activite}', [ParametreController::class, 'destroyEvaluationTraitement'])->name('api.evaluation.utilisateur.destroy');
     });

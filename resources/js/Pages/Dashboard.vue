@@ -7,17 +7,18 @@ const page = usePage();
 
 const nombre = (cle) => Number(page.props[cle] ?? 0);
 const format = (cle) => new Intl.NumberFormat('fr-FR').format(nombre(cle));
+const peut = (cle) => page.props.auth?.capacites?.[cle] === true;
 
 const dossiers = computed(() => [
-    { libelle: 'Délimitations', cle: 'totalDelimitation', route: 'geometre.create' },
-    { libelle: 'Avec NICAD', cle: 'totalNicad', route: 'matriceCadastrale.create' },
-    { libelle: 'Sans NICAD', cle: 'totalSansNicad', route: 'donnee.create' },
+    { libelle: 'Délimitations', cle: 'totalDelimitation', route: 'geometre.create', capacite: 'enquete' },
+    { libelle: 'Avec NICAD', cle: 'totalNicad', route: 'matriceCadastrale.create', capacite: 'matrice' },
+    { libelle: 'Sans NICAD', cle: 'totalSansNicad', route: 'donnee.create', capacite: 'donnees' },
 ]);
 
 const courriers = computed(() => [
-    { libelle: 'Arrivées', cle: 'totalCourriersArrivees', route: 'arrivee.create' },
-    { libelle: 'Départs', cle: 'totalCourriersDeparts', route: 'depart.create' },
-    { libelle: 'Instances', cle: 'totalInstances', route: 'instance.create' },
+    { libelle: 'Arrivées', cle: 'totalCourriersArrivees', route: 'arrivee.create', capacite: 'courrier' },
+    { libelle: 'Départs', cle: 'totalCourriersDeparts', route: 'depart.create', capacite: 'courrier' },
+    { libelle: 'Instances', cle: 'totalInstances', route: 'instance.create', capacite: 'courrier' },
 ]);
 
 const fond = "/nga2.jpg?v=2";
@@ -49,6 +50,7 @@ const fond = "/nga2.jpg?v=2";
                             Terrains enregistrés au centre, avec ou sans NICAD.
                         </p>
                         <Link
+                            v-if="peut('dossier')"
                             :href="route('secretariat.create')"
                             class="mt-5 inline-flex min-h-11 items-center rounded-xl bg-gradient-to-r from-[#613104] to-[#a35200] px-4 py-2.5 text-sm font-bold text-white shadow-[0_10px_22px_rgba(97,49,4,0.18)] hover:from-[#7a4010] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#613104]"
                         >
@@ -69,11 +71,13 @@ const fond = "/nga2.jpg?v=2";
                     >
                         <dt class="text-sm font-semibold">
                             <Link
+                                v-if="peut(item.capacite)"
                                 :href="route(item.route)"
                                 class="text-primary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#613104]"
                             >
                                 {{ item.libelle }}
                             </Link>
+                            <span v-else class="text-primary">{{ item.libelle }}</span>
                         </dt>
                         <dd class="mt-1 text-2xl font-bold tabular-nums text-primary">{{ format(item.cle) }}</dd>
                     </div>
@@ -92,12 +96,17 @@ const fond = "/nga2.jpg?v=2";
                         class="glace-sep border-t first:border-t-0"
                     >
                         <Link
+                            v-if="peut(item.capacite)"
                             :href="route(item.route)"
                             class="flex min-h-14 items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-white/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#613104]"
                         >
                             <span class="font-semibold text-primary">{{ item.libelle }}</span>
                             <span class="text-2xl font-bold tabular-nums text-primary">{{ format(item.cle) }}</span>
                         </Link>
+                        <div v-else class="flex min-h-14 items-center justify-between gap-4 px-5 py-4">
+                            <span class="font-semibold text-primary">{{ item.libelle }}</span>
+                            <span class="text-2xl font-bold tabular-nums text-primary">{{ format(item.cle) }}</span>
+                        </div>
                     </li>
                 </ul>
             </section>

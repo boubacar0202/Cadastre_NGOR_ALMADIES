@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use App\Models\Parametre; 
 use App\Models\EvaluationTerrain;
 use App\Models\User;
+use App\Support\Acces;
 use App\Models\Message;
 use App\Models\Shapefile;
 use App\Models\Dossier;
@@ -80,8 +81,12 @@ class ParametreController extends Controller
      */
     public function admin()
     { 
-        $users = User::where('role', 'admin')->where('is_validated', true)->orderBy('name')->get();
-        $pendingUsers = User::where('is_validated', false)->latest()->get();
+        $users = $this->avecHabilitations(
+            User::where('role', 'admin')->where('is_validated', true)->orderBy('name')->get()
+        );
+        $pendingUsers = $this->avecHabilitations(
+            User::where('is_validated', false)->latest()->get()
+        );
 
         return Inertia::render("parametre/admin", [
             'users' => $users,
@@ -178,9 +183,19 @@ class ParametreController extends Controller
     /**
      * User
      */
+
+    private function avecHabilitations($users)
+    {
+        return $users->each(function (User $user) {
+            $user->setAttribute('habilitations', Acces::libelles($user));
+        });
+    }
+
     public function user()
     {
-        $users = User::where('role', 'user')->where('is_validated', true)->orderBy('name')->get();
+        $users = $this->avecHabilitations(
+            User::where('role', 'user')->where('is_validated', true)->orderBy('name')->get()
+        );
         return Inertia::render("parametre/user", [
             'users' => $users,
         ]);

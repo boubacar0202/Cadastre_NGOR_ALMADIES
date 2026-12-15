@@ -194,6 +194,7 @@ class DepartController extends Controller
                     $numPart = explode('/', $value)[0] ?? $value;
 
                     $exists = Depart::whereYear('dt_datecouriercd', $annee)
+                                    ->whereNull('deleted_at')
                                     ->where('txt_numdordrecd', 'like', $numPart . '/%')
                                     ->exists();
 
@@ -329,7 +330,7 @@ class DepartController extends Controller
             // 'txt_numdordrecd' => 'required|unique:departs,txt_numdordrecd'.$id,  
             'txt_numdordrecd' => [
                 'required',
-                Rule::unique('departs', 'txt_numdordrecd')->ignore($depart->id),
+                Rule::unique('departs', 'txt_numdordrecd')->ignore($depart->id)->whereNull('deleted_at'),
             ],
             'txt_caracterecd' => 'nullable|string|max:255', 
             'txt_numdossiercd' => 'nullable|string|max:50',
@@ -339,7 +340,7 @@ class DepartController extends Controller
             'txt_categoriecd' => 'required|string|max:255',
             'txt_referencecourierarriveecd' => 'nullable|string|max:255',
             'txt_referencecourierdepartcd'=> 'nullable|string|max:255',
-            'txt_nombrepiececd' => 'required|integer|max:255',
+            'txt_nombrepiececd' => 'required|integer|min:0|max:32767',
             'txt_referencecd' => 'nullable|string|max:255',
             'txt_prenomNomcd' => 'nullable|string|max:255',
             'txt_numLotcd' => 'nullable|string|max:50',
@@ -357,7 +358,7 @@ class DepartController extends Controller
             'txt_referencereceptioncd' => 'nullable|string|max:255',
             'txt_observationcd' => 'nullable|string|max:255',
             'txt_dureetraitementcd' => 'nullable|string|max:255', 
-            'fichierPDFcd' => 'nullable|file|mimes:pdf|max:120400',  // 100Mo * 100 x 1024
+            'fichierPDFcd' => 'nullable|file|mimes:pdf|max:102400',
         ],[
             'txt_numdordrecd.required' => 'Le numéro d\'ordre est requis.',
             'txt_numdordrecd.unique' => 'Le numéro d\'ordre doit être unique.', 

@@ -547,9 +547,7 @@ async function submit() {
             formData.append('fichierPDFcd', form.fichierPDFcd);
         }
 
-        await axios.post(route('depart.update', departs.id), formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-        });
+        await axios.post(route('depart.update', departs.id), formData);
 
         toast.success('Modification réussie !');
         router.visit(route('instancedepart.create'), { replace: true });
@@ -828,6 +826,7 @@ async function submit() {
                                     />
                                 
                                     <BaseInput
+                                        class="sm:col-span-2"
                                         label="Importer le Fichier PDF"
                                         name="fichierPDFcd"
                                         id="fichierPDFcd"
@@ -837,7 +836,7 @@ async function submit() {
                                         @change="handleFileChangecd"
                                     />
 
-                                    <div class="sm:col-span-3">
+                                    <div class="sm:col-span-4">
                                         <div v-if="departs?.fichierPDFcd" class="mt-2 flex items-center space-x-2">
                                             <a 
                                                 :href="`/storage/${departs.fichierPDFcd}`" 

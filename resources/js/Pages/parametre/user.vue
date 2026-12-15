@@ -48,10 +48,14 @@ const roleOptions = [
 
 const fonctions = [
     { label: "Chef de Bureau", value: "Chef de Bureau" },
+    { label: "Secrétaire", value: "Secrétaire" },
     { label: "Géomètre", value: "Géomètre" },
+    { label: "Géomaticien", value: "Géomaticien" },
+    { label: "Agent Administratif", value: "Agent Administratif" },
     { label: "Agent", value: "Agent" },
     { label: "Particulier", value: "Particulier" },
-    { label: "Secrétaire", value: "Secrétaire" },
+    { label: "Benevole", value: "Benevole" },
+    { label: "Stagiaire", value: "Stagiaire" },
 ];
 
 const fonctionOptions = computed(() => (
@@ -329,6 +333,7 @@ const confirmerSuppressionUtilisateur = async ({ adminCode } = {}) => {
                                                     <th class="px-2 py-2 border text-white bg-primary font-bold">Email</th> 
                                                     <th class="px-2 py-2 border text-white bg-primary font-bold">Rôle</th>
                                                     <th class="px-2 py-2 border text-white bg-primary font-bold">Fonction</th>
+                                                    <th class="px-2 py-2 border text-white bg-primary font-bold">Habilitations</th>
                                                     <th class="px-2 py-2 border text-white bg-primary-only font-bold">ACTIONS</th>
                                                 </tr>
                                             </thead>
@@ -344,6 +349,7 @@ const confirmerSuppressionUtilisateur = async ({ adminCode } = {}) => {
                                                     <td class="px-2 py-1 border whitespace-nowrap">{{ user.email  || '-' }}</td>  
                                                     <td class="px-2 py-1 border whitespace-nowrap bg-primary-only">{{ user.role || '-' }}</td>
                                                     <td class="px-2 py-1 border whitespace-nowrap">{{ user.fonction || '-' }}</td>
+                                                    <td class="px-2 py-1 border text-left">{{ (user.habilitations || []).join(', ') || 'Aucune' }}</td>
                                                     <td class="px-2 py-1 border flex justify-center gap-2">
                                                         <!-- Edit -->  
                                                         <BoutonModifier :href="`/parametre/adminEdit/${user.id}`" />
