@@ -418,11 +418,11 @@ onUnmounted(() => {
                                 class="relative h-10 hover:bg-primary-dark hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:font-bold hover:text-1xl 
                                 p-2 rounded-xl text-lg text-primary-txt flex items-center justify-between"
-                                :class="{'border-primary-menu': route().current().startsWith('parametre.') || isSettingsOpen}"
+                                :class="{'border-primary-menu': (route().current() || '').startsWith('parametre.') || isSettingsOpen}"
                             >
                                 <NavLink 
                                     :href="isAdmin ? route('parametre.admin') : route('parametre.trimestre.create')" 
-                                    :active="route().current().startsWith('parametre.')"
+                                    :active="(route().current() || '').startsWith('parametre.')"
                                     class="hover:text-white text-md text-primary-txt h-10"
                                 >
                                     <svg class="w-6 h-6 mr-4 shrink-0" viewBox="0 0 24 24" fill="none">

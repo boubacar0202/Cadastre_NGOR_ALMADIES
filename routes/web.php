@@ -263,7 +263,7 @@ Route::middleware(['auth', 'capacite'])->group(function () {
         Route::get('/trimestre/create', [TrimestreController::class, 'create'])->name('parametre.trimestre.create');
     });
 
-    // ✅ Routes API pour les graphiques d'évaluation — réservé aux administrateurs
+    // Graphiques d'évaluation — ouverts selon la fonction (pilotage)
     Route::get('/api/chart-data', [ParametreController::class, 'getChartData'])->name('api.chart.data');
     Route::get('/api/stats', [ParametreController::class, 'getStatsData'])->name('api.stats');
     Route::get('/api/cession-data', [ParametreController::class, 'getCessionData'])->name('api.cession.data');
