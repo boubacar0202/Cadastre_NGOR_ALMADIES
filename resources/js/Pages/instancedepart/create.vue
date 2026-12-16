@@ -32,6 +32,7 @@ const filtres = ref({
     numLot: props.filters?.numLot || '',
     prenom: props.filters?.prenom || '',
     annee: props.filters?.annee || '',
+    mois: props.filters?.mois || '',
     numero: props.filters?.numero || '',
     reference: props.filters?.reference || '',
     objetcourrier: props.filters?.objetcourrier || '' });
@@ -185,6 +186,8 @@ function supprimerCourrierDepart(depart) {
                                         <BaseInput v-model="filtres.numLot" type="search" placeholder="N° LOT" wrapper-class="w-28" />
                                         <BaseInput v-model="filtres.prenom" type="search" placeholder="Prénom Nom" wrapper-class="w-32" />
                                         <BaseInput v-model="filtres.annee" type="search"maxlength="4" placeholder="année" wrapper-class="w-20" />
+                                        <BaseInput v-model="filtres.mois" type="search" maxlength="4" placeholder="Mois" wrapper-class="w-20" />
+
                                         <BaseInput
                                             v-model="filtres.numero"
                                             type="search"

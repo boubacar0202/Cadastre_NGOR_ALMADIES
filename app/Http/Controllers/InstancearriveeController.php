@@ -46,6 +46,10 @@ class InstancearriveeController extends Controller
         return redirect()->route('instancearrivee.create');
     }
 
+    /**
+     * Fonction pour créer les instances d'arrivée
+     *
+     */
     public function create(Request $request)
     {
         $maintenant = now();

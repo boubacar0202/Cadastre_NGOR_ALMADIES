@@ -31,7 +31,7 @@ const props = defineProps({
         type: Object,
         default: () => ({}) } });
 
-const filters = ref({
+const filtres = ref({
     txt_numdossier: props.filters?.txt_numdossier || '',
     mois: props.filters?.mois || '',
     annee: props.filters?.annee || '',
@@ -129,7 +129,7 @@ const mettreEnEvidence = async (txtNumdordre) => {
 
 const rechercher = (page = 1) => {
     router.get(route('instancearrivee.create'), {
-        ...filters.value,
+        ...filtres.value,
         page }, {
         preserveState: true,
         preserveScroll: true,
@@ -145,7 +145,7 @@ const rechercher = (page = 1) => {
 
 const debouncedSearch = debounce((page = 1) => rechercher(page), 350);
 
-watch(filters, () => {
+watch(filtres, () => {
     debouncedSearch(1);
 }, { deep: true });
 
@@ -197,11 +197,11 @@ const convocationProche = computed(() => props.stats?.convocationsProches || [])
 
 const goToConvocation = (txt_numdordre) => {
     cibleConvocation.value = txt_numdordre;
-    if (filters.value.numero === txt_numdordre) {
+    if (filtres.value.numero === txt_numdordre) {
         mettreEnEvidence(txt_numdordre);
         return;
     }
-    filters.value.numero = txt_numdordre;
+    filtres.value.numero = txt_numdordre;
 };
 const formatDateDMY = (dateStr) => {
     if (!dateStr) return '-';
@@ -280,16 +280,16 @@ const formatDateDMY = (dateStr) => {
                                     </p>
  
                                     <form @submit.prevent class="flex flex-wrap items-center gap-2">
-                                        <BaseInput v-model="filters.txt_numdossier" type="search" placeholder="N° Dossier" wrapper-class="w-32" />
-                                        <BaseInput v-model="filters.mois" type="search" maxlength="4" placeholder="Mois" wrapper-class="w-20" />
-                                        <BaseInput v-model="filters.annee" type="search" maxlength="4" placeholder="Années" wrapper-class="w-20" />
-                                        <BaseInput v-model="filters.numeroTF" type="search" placeholder="N° Titre" wrapper-class="w-28" />
-                                        <BaseInput v-model="filters.numLot" type="search" placeholder="N° LOT" wrapper-class="w-28" />
-                                        <BaseInput v-model="filters.prenom" type="search" placeholder="Prénom Nom" wrapper-class="w-32"/>
-                                        <BaseInput v-model="filters.numNICAD" type="search" placeholder="N° NICAD" wrapper-class="w-28" />
-                                        <BaseInput v-model="filters.reference" type="search" placeholder="Ref.C.A" wrapper-class="w-28" />
+                                        <BaseInput v-model="filtres.txt_numdossier" type="search" placeholder="N° Dossier" wrapper-class="w-32" />
+                                        <BaseInput v-model="filtres.mois" type="search" maxlength="4" placeholder="Mois" wrapper-class="w-20" />
+                                        <BaseInput v-model="filtres.annee" type="search" maxlength="4" placeholder="Années" wrapper-class="w-20" />
+                                        <BaseInput v-model="filtres.numeroTF" type="search" placeholder="N° Titre" wrapper-class="w-28" />
+                                        <BaseInput v-model="filtres.numLot" type="search" placeholder="N° LOT" wrapper-class="w-28" />
+                                        <BaseInput v-model="filtres.prenom" type="search" placeholder="Prénom Nom" wrapper-class="w-32"/>
+                                        <BaseInput v-model="filtres.numNICAD" type="search" placeholder="N° NICAD" wrapper-class="w-28" />
+                                        <BaseInput v-model="filtres.reference" type="search" placeholder="Ref.C.A" wrapper-class="w-28" />
                                         <BaseSelect
-                                            v-model="filters.designation"
+                                            v-model="filtres.designation"
                                             :options="uniqueDesignations"
                                             placeholder="Tous"
                                             wrapper-class="w-36"

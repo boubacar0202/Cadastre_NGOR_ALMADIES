@@ -37,11 +37,19 @@ class InstancedepartController extends Controller
         'fichierPDFcd',
     ];
 
+    /**
+     * Fonction pour afficher la page de création des instances de départ
+     *
+     */
     public function index()
     {
         return redirect()->route('instancedepart.create');
     }
 
+    /**
+     * Fonction pour créer les instances de départ
+     *
+     */
     public function create(Request $request)
     {
         return Inertia::render('instancedepart/create', [
@@ -63,10 +71,16 @@ class InstancedepartController extends Controller
                     ->where('txt_numdordrecd', '!=', '')
                     ->count(),
             ],
-            'filters' => $request->only(['numeroTF', 'numLot', 'prenom', 'annee', 'numero', 'reference', 'objetcourrier']),
+            'filters' => $request->only(['numeroTF', 'numLot', 'prenom', 'annee', 'mois', 'numero', 'reference', 'objetcourrier']),
         ]);
     }
 
+    /**
+     * Fonction pour supprimer un courrier de départ
+     *
+     * @param int $id
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function destroyDepart($id)
     {
         $depart = Depart::findOrFail($id);
@@ -75,6 +89,12 @@ class InstancedepartController extends Controller
         return redirect()->back()->with('success', 'Courrier Départ N° '.$depart->txt_numdordrecd.' supprimé avec succès.');
     }
 
+    /**
+     * Fonction pour requêter les courriers de départ
+     *
+     * @param Request $request
+     * @return Builder
+     */
     private function requete(Request $request): Builder
     {
         $query = Depart::query();
@@ -88,7 +108,16 @@ class InstancedepartController extends Controller
             }
         }
 
-        foreach ([
+        $mois = trim((string) $request->input('mois', ''));
+        if ($mois !== '') {
+            if (! preg_match('/^\d+$/', $mois) || (int) $mois < 1 || (int) $mois > 12) {
+                $query->whereRaw('1 = 0');
+            } else {
+                $query->whereMonth('dt_datecouriercd', (int) $mois);
+            }
+        }
+
+            foreach ([
             'numeroTF' => 'txt_numTitreFonciercd',
             'numLot' => 'txt_numLotcd',
             'prenom' => 'txt_prenomNomcd',
