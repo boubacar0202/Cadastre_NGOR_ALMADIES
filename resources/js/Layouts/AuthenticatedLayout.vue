@@ -115,7 +115,7 @@ const fetchUnreadTotal = async () => {
     }
 };
 
-if (isAdmin.value && route().current('parametre.*')) {
+if (peut('pilotage') && route().current('parametre.*')) {
     isSettingsOpen.value = true;
 }
 
@@ -412,8 +412,8 @@ onUnmounted(() => {
                                 </span>
                             </NavLink>
                             
-                            <!-- Paramètres : visible uniquement pour les administrateurs -->
-                            <template v-if=\"isAdmin || peut('pilotage')\">
+                            <!-- Paramètres : visible pour toute personne qui a la capacité pilotage -->
+                            <template v-if="peut('pilotage')">
                             <div
                                 class="relative h-10 hover:bg-primary-dark hover:from-primary hover:to-primary-dark hover:bg-gradient-to-r
                                 hover:shadow-lg hover:scale-[1.02] hover:text-white hover:font-bold hover:text-1xl 
