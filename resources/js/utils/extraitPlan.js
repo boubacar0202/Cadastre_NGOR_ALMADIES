@@ -520,6 +520,13 @@ function valeurOuVide(valeur) {
     return String(valeur ?? '').replace(/\s+/g, ' ').trim();
 }
 
+function communeImprimee(infos) {
+    const commune = valeurOuVide(infos?.commune);
+    const quartier = valeurOuVide(infos?.quartier);
+    if (!quartier || quartier.localeCompare(commune, 'fr', { sensitivity: 'accent' }) === 0) return commune;
+    return `${commune} / ${quartier}`;
+}
+
 function pointille(valeur) {
     return valeurOuVide(valeur) || '............';
 }
@@ -776,7 +783,7 @@ export function commandesExtrait({ bureau, ville, infos, sujet, parcelles, secti
         ['Région', infos.region],
         ['Département', infos.departement],
         ['Arrondissement', infos.arrondissement],
-        ['Commune', infos.commune],
+        ['Commune', communeImprimee(infos)],
     ];
     const lignesDroite = [
         { text: `Réquisition n° ${pointille(infos.requisition)}`, weight: 'normal', size: tailleLigne },
@@ -789,7 +796,8 @@ export function commandesExtrait({ bureau, ville, infos, sujet, parcelles, secti
     const pas = (basCartouche - 20) / (rangs - 1);
     const yDe = (index) => 20 + index * pas;
     lignesMilieu.forEach(([libelle, valeur], index) => {
-        textePage(xMilieu, yDe(index), `${libelle} : ${court(valeur, 16)}`, tailleLigne, 'normal', 'start');
+        const limite = libelle === 'Commune' ? 28 : 16;
+        textePage(xMilieu, yDe(index), `${libelle} : ${court(valeur, limite)}`, tailleLigne, 'normal', 'start');
     });
     lignesDroite.forEach((ligne, index) => {
         textePage(xDroite, yDe(index), ligne.text, ligne.size, ligne.weight, 'start');
@@ -1049,9 +1057,10 @@ export function commandesCarte({ type, bureau, infos, sujet, parcelles, superfic
             ['Région', infos.region],
             ['Département', infos.departement],
             ['Arrondissement', infos.arrondissement],
-            ['Commune', infos.commune],
+            ['Commune', communeImprimee(infos)],
         ].forEach(([libelle, valeur], index) => {
-            textePage(152, 13 + index * 6, `${libelle} : ${court(valeur, 12)}`, 2, 'normal', 'start');
+            const limite = libelle === 'Commune' ? 22 : 12;
+            textePage(152, 13 + index * 6, `${libelle} : ${court(valeur, limite)}`, 2, 'normal', 'start');
         });
         textePage(198, 44, `NICAD : ${formaterNicad(infos.nicad) || '............'}`, 2.8, 'bold', 'end');
         autour.forEach((parcelle) => {
@@ -1109,9 +1118,9 @@ export function commandesCarte({ type, bureau, infos, sujet, parcelles, superfic
         [
             ['Région', infos.region],
             ['Département', infos.departement],
-            ['Arrond. / Com', infos.commune],
+            ['Arrond. / Com', communeImprimee(infos)],
         ].forEach(([libelle, valeur], index) => {
-            textePage(152, 13 + index * 6, `${libelle} : ${court(valeur, 14)}`, 2.1, 'normal', 'start');
+            textePage(152, 13 + index * 6, `${libelle} : ${court(valeur, libelle === 'Arrond. / Com' ? 22 : 14)}`, 2.1, 'normal', 'start');
         });
         textePage(16, 48, 'Référence : ............', 2.4, 'normal', 'start');
         textePage(198, 48, `Superficie : ${formaterSuperficie(superficieM2)}`, 2.8, 'normal', 'end');
@@ -1124,9 +1133,10 @@ export function commandesCarte({ type, bureau, infos, sujet, parcelles, superfic
             ['Région', infos.region],
             ['Département', infos.departement],
             ['Arrondissement', infos.arrondissement],
-            ['Commune', infos.commune],
+            ['Commune', communeImprimee(infos)],
         ].forEach(([libelle, valeur], index) => {
-            textePage(152, 13 + index * 6, `${libelle} : ${court(valeur, 12)}`, 2, 'normal', 'start');
+            const limite = libelle === 'Commune' ? 22 : 12;
+            textePage(152, 13 + index * 6, `${libelle} : ${court(valeur, limite)}`, 2, 'normal', 'start');
         });
         textePage(198, 44, `NICAD : ${formaterNicad(infos.nicad) || '............'}`, 2.8, 'bold', 'end');
     }

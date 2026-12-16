@@ -194,7 +194,28 @@ const LIBELLES_CHAMPS_QGIS = {
     ENTITYHAND: 'Identifiant',
     SUBCLASSES: 'Type d’entité',
     LINETYPE: 'Type de ligne',
-    PAPERSPACE: 'Espace papier' };
+    PAPERSPACE: 'Espace papier',
+    SUPREELLE: 'Superficie réelle (m²)',
+    SUPLEGALE: 'Superficie légale (m²)',
+    SUPBATIE: 'Superficie bâtie (m²)',
+    SUPNBATIE: 'Superficie non bâtie (m²)',
+    NICAD: 'NICAD',
+    NUMPARCELL: 'N° parcelle',
+    NUMLOT: 'N° lot',
+    TITREMERE: 'Titre mère',
+    TITULAIRED: 'Titulaire',
+    TITREPARCE: 'Titre parcelle',
+    LOTISSEMEN: 'Lotissement',
+    TYPEUSAGE: 'Usage',
+    COMMUNE: 'Commune',
+    QUARTIER: 'Quartier',
+    CODESEC: 'Code section',
+    NUMSEC: 'N° section',
+    OCCUPANT: 'Occupant',
+    R__GION: 'Région',
+    D__PARTEME: 'Département',
+};
+const CHAMPS_MESURE = new Set(['SUPREELLE', 'SUPLEGALE', 'SUPBATIE', 'SUPNBATIE', 'SHAPE_AREA', 'SHAPE_LENG', 'SHAPE_LE_1']);
 let currentZoomAnimation = null;
 
 // Milieu entre la pointe des Almadies et le village de Ngor.
@@ -828,7 +849,7 @@ function libelleNumeroPlan(shp, feature) {
     const brut = String(feature?.properties?.TEXT ?? feature?.properties?.text ?? '').trim();
     if (shp?.type_entite === 'numero_parcelle') return chiffresCadastre(brut, 5);
     const chiffres = brut.replace(/\D/g, '');
-    if (!chiffres) return '';
+    if (!chiffres) return brut;
     return String(parseInt(chiffres, 10));
 }
 
@@ -860,6 +881,23 @@ async function lireGeojsonShapefile(shp) {
     if (!data) return null;
     shapefileCache.set(shp.id, data);
     return data;
+}
+
+function messageChargementShapefile(shp, cause) {
+    if (cause === 'introuvable') return `Le plan « ${shp.nom} » est introuvable sur le serveur.`;
+    if (cause === 'illisible') return `Le plan « ${shp.nom} » ne contient pas de géométrie lisible.`;
+    return `Le plan « ${shp.nom} » n’a pas pu être chargé : le serveur n’a pas répondu.`;
+}
+
+function signalerEchecChargement(shp, cause) {
+    if (shapefileEchecs.has(shp.id)) return;
+    shapefileEchecs.add(shp.id);
+    toast.error(messageChargementShapefile(shp, cause));
+}
+
+function causeChargement(erreur) {
+    if (erreur?.response?.status === 404) return 'introuvable';
+    return 'reseau';
 }
 
 function limitesGeometrie(geometry) {
@@ -944,7 +982,7 @@ function ajouterCoucheShapefile(shp, data, textes) {
         pointToLayer: isPointLayer
             ? (feature, latlng) => marqueurEntite(feature, latlng, shp, enAvant, textes)
             : undefined,
-        style: (feature) => styleShapefile(shp, enAvant, feature),
+        style: styleShapefile(shp, enAvant),
         onEachFeature: (feature, lyr) => {
             const index = feature._indexAffichage ?? featureIndex++;
             lyr.on('click', (e) => {
@@ -999,7 +1037,7 @@ async function chargerShapefiles() {
     visibles.forEach((shp) => {
         const layer = couchesShapefile.get(shp.id);
         if (!layer || typeof layer.setStyle !== 'function') return;
-        layer.setStyle((feature) => styleShapefile(shp, featuredShapefileId.value === shp.id, feature));
+        layer.setStyle(styleShapefile(shp, featuredShapefileId.value === shp.id));
     });
 
     const manquants = visibles.filter((shp) => !couchesShapefile.has(shp.id));
@@ -1013,20 +1051,18 @@ async function chargerShapefiles() {
             const brut = await lireGeojsonShapefile(shp);
             if (token !== chargementShapefileToken || !map.value) return;
             if (!brut) {
-                if (!shapefileEchecs.has(shp.id)) {
-                    shapefileEchecs.add(shp.id);
-                    toast.error(`Le plan « ${shp.nom} » est illisible`);
-                }
+                console.error(`#${shp.id}: géométrie illisible`);
+                signalerEchecChargement(shp, 'illisible');
                 return;
             }
             if (!shapefileVisibleAuZoom(shp, map.value.getZoom())) return;
-            releverNicadsDoublon(shp, brut.features);
             const affichage = preparerAffichage(shp, brut);
             if (!affichage.data.features.length) return;
             ajouterCoucheShapefile(shp, affichage.data, affichage.textes);
         } catch (e) {
             console.error(`❌ #${shp.id}:`, e.message);
-            toast.error(`Impossible de charger "${shp.nom}"`);
+            if (token !== chargementShapefileToken) return;
+            signalerEchecChargement(shp, causeChargement(e));
         }
     }));
 }
@@ -1123,39 +1159,10 @@ function couleurForte(shp) {
     return COULEURS_FORTES[shp?.type_entite] || shp?.couleur || '#052e16';
 }
 
-const nicadsDoublonParCouche = new Map();
-
-function nicadDe(feature) {
-    const proprietes = feature?.properties || {};
-    const cle = Object.keys(proprietes).find((nom) => String(nom).toLowerCase() === 'nicad');
-    return cle ? String(proprietes[cle] ?? '').trim() : '';
-}
-
-function releverNicadsDoublon(shp, features) {
-    const comptes = new Map();
-    (features || []).forEach((feature) => {
-        if (!estPolygone(feature)) return;
-        const nicad = nicadDe(feature);
-        if (!nicad) return;
-        comptes.set(nicad, (comptes.get(nicad) || 0) + 1);
-    });
-    const doublons = new Set();
-    comptes.forEach((nombre, nicad) => {
-        if (nombre > 1) doublons.add(nicad);
-    });
-    nicadsDoublonParCouche.set(shp.id, doublons);
-}
-
-function nicadEnDoublon(shp, feature) {
-    const nicad = nicadDe(feature);
-    return !!nicad && !!nicadsDoublonParCouche.get(shp?.id)?.has(nicad);
-}
-
-function styleShapefile(shp, enAvant, feature = null) {
+function styleShapefile(shp, enAvant) {
     const meta = metaTypeEntite(shp?.type_entite);
-    const doublon = estCoucheDoublon(shp) || (feature ? nicadEnDoublon(shp, feature) : false);
-    const couleur = doublon ? '#b91c1c' : couleurForte(shp);
-    const remplissage = doublon
+    const couleur = couleurForte(shp);
+    const remplissage = estCoucheDoublon(shp)
         ? '#b91c1c'
         : (shp?.type_entite === 'limite_parcelle' ? '#22c55e' : couleur);
     return {
@@ -1197,11 +1204,10 @@ function attributsShapefile(feature) {
     const proprietes = feature?.properties || {};
     return trierClesAttributs(Object.keys(proprietes).filter((cle) => !String(cle).startsWith('geom')))
         .map((cle) => {
-            const brut = proprietes[cle];
             return {
                 key: cle,
                 label: libelleChamp(cle),
-                value: brut === null || brut === undefined || String(brut).trim() === '' ? '' : String(brut) };
+                value: formaterAttribut(cle, proprietes[cle]) };
         });
 }
 
@@ -1216,9 +1222,7 @@ function colonnesShapefile(features) {
 }
 
 function valeurAttribut(feature, cle) {
-    const brut = feature?.properties?.[cle];
-    if (brut === null || brut === undefined || String(brut).trim() === '') return '';
-    return String(brut);
+    return formaterAttribut(cle, feature?.properties?.[cle]);
 }
 
 const lignesTableAttributs = computed(() => {
@@ -1689,6 +1693,7 @@ async function validerEchelles() {
                 departement: data.departement,
                 arrondissement: data.arrondissement,
                 commune: data.commune,
+                quartier: data.quartier,
                 requerant: data.titulaire,
                 titre: data.txt_num_titre,
                 titreMere: data.txt_titre_mere,
@@ -1719,6 +1724,7 @@ async function validerEchelles() {
                 departement: data.departement,
                 arrondissement: data.arrondissement,
                 commune: data.commune,
+                quartier: data.quartier,
                 requerant: data.titulaire,
                 titre: data.txt_num_titre,
                 lot: data.txt_num_lotissement,
@@ -1771,16 +1777,27 @@ async function validerEchelles() {
 // 21. ENREGISTREMENT
 // ============================================================
 async function enregistrerShapefile(messageSucces, verification = null) {
+    const taille = ['shp', 'shx', 'dbf', 'prj'].reduce(
+        (total, cle) => total + (form.value[cle]?.size || 0),
+        0,
+    );
+    if (taille > 128 * 1024 * 1024) {
+        toast.error('Les fichiers dépassent 128 Mo. Réduisez le shapefile, puis réessayez.');
+        return;
+    }
+
     uploading.value = true;
     const fd = new FormData();
     Object.entries(form.value).forEach(([k, v]) => { if (v) fd.append(k, v); });
     if (verification) fd.append('verification', JSON.stringify(verification));
 
     try {
-        await axios.post('/shapefiles', fd, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-        });
-        toast.success(messageSucces);
+        const importe = await axios.post('/shapefiles', fd);
+        if (importe.data?.anneau_ouvert) {
+            toast.error(importe.data.message);
+        } else {
+            toast.success(messageSucces);
+        }
 
         const { data } = await axios.get('/shapefiles');
         shapefiles.value = data;
@@ -1795,6 +1812,10 @@ async function enregistrerShapefile(messageSucces, verification = null) {
         form.value = { nom: '', type_entite: '', shp: null, shx: null, dbf: null, prj: null, srid: '4326' };
         document.querySelectorAll('input[type="file"]').forEach(i => i.value = '');
     } catch (e) {
+        if (e.response?.status === 413) {
+            toast.error('Les fichiers dépassent 128 Mo. Réduisez le shapefile, puis réessayez.');
+            return;
+        }
         const errors = e.response?.data?.errors;
         const first = errors ? Object.values(errors).flat()[0] : null;
         const msg = first || e.response?.data?.message || 'Erreur import';
@@ -2025,13 +2046,41 @@ function nicadDuPlan(proprietes) {
     return chiffres.length >= 16 ? chiffres.slice(0, 16) : '';
 }
 
+function proprietePlan(proprietes, ...cles) {
+    const index = {};
+    Object.entries(proprietes || {}).forEach(([cle, valeur]) => {
+        index[String(cle).toUpperCase()] = valeur;
+    });
+    for (const cle of cles) {
+        const valeur = index[String(cle).toUpperCase()];
+        if (valeur !== undefined && valeur !== null && String(valeur).trim() !== '') {
+            return String(valeur).trim();
+        }
+    }
+    return '';
+}
+
 function surfaceDuPlan(proprietes) {
-    const valeur = Number(String(proprietes?.SupReelle ?? '').replace(',', '.'));
+    const valeur = Number(proprietePlan(proprietes, 'SUPREELLE', 'SUP_REELLE').replace(',', '.'));
     return Number.isFinite(valeur) && valeur > 0 ? String(Math.round(valeur)) : '';
 }
 
-function texteDuPlan(proprietes, cle) {
-    return String(proprietes?.[cle] ?? '').trim();
+function surfaceMesuree(feature) {
+    const valeur = surfaceM2(feature);
+    return Number.isFinite(valeur) && valeur > 0 ? String(Math.round(valeur)) : '';
+}
+
+function texteDuPlan(proprietes, ...cles) {
+    return proprietePlan(proprietes, ...cles);
+}
+
+function formaterAttribut(cle, brut) {
+    if (brut === null || brut === undefined || String(brut).trim() === '') return '';
+    const texte = String(brut).trim();
+    if (!CHAMPS_MESURE.has(String(cle).toUpperCase())) return texte;
+    const nombre = Number(texte.replace(',', '.'));
+    if (!Number.isFinite(nombre)) return texte;
+    return String(Math.round(nombre * 100) / 100);
 }
 
 async function identifierSelection(shp, feature, jeton) {
@@ -2076,20 +2125,25 @@ async function identifierSelection(shp, feature, jeton) {
                 txt_nicad: dossierTrouve
                     ? (terrain.txt_nicad || base?.nicad_calcule || sauve?.nicad || '')
                     : (nicadDuPlan(proprietes) || base?.nicad_calcule || sauve?.nicad || ''),
-                nbr_surface: dossierTrouve ? (terrain.nbr_surface || '') : surfaceDuPlan(proprietes),
-                txt_num_lotissement: dossierTrouve ? (terrain.txt_num_lotissement || '') : lotPlan,
+                nbr_surface: dossierTrouve
+                    ? (terrain.nbr_surface || '')
+                    : (surfaceDuPlan(proprietes) || surfaceMesuree(lecture.parcelleFeature)),
+                txt_num_lotissement: dossierTrouve
+                    ? (terrain.txt_num_lotissement || '')
+                    : (lotPlan || texteDuPlan(proprietes, 'NUMLOT', 'NUM_LOT')),
                 txt_lotissement: dossierTrouve
                     ? (terrain.txt_lotissement || lecture.lotissement || sauve?.lotissement || '')
-                    : (lecture.lotissement || texteDuPlan(proprietes, 'Lotissemen') || sauve?.lotissement || ''),
+                    : (texteDuPlan(proprietes, 'LOTISSEMEN', 'LOTISSEMENT') || lecture.lotissement || sauve?.lotissement || ''),
                 txt_num_titre: terrain?.txt_num_titre || '',
-                txt_titre_mere: dossierTrouve ? (terrain.txt_titre_mere || '') : texteDuPlan(proprietes, 'TitreMere'),
+                txt_titre_mere: dossierTrouve ? (terrain.txt_titre_mere || '') : texteDuPlan(proprietes, 'TITREMERE', 'TITRE_MERE'),
                 region: lieu.region,
                 departement: lieu.departement,
                 arrondissement: lieu.arrondissement,
                 livre_foncier: terrain?.livre_foncier || '',
                 requisition: terrain?.requisition || '',
-                titulaire: dossierTrouve ? (terrain.titulaire || '') : texteDuPlan(proprietes, 'TitulaireD'),
-                commune: lieu.commune,
+                titulaire: dossierTrouve ? (terrain.titulaire || '') : texteDuPlan(proprietes, 'TITULAIRED', 'TITULAIRE'),
+                commune: dossierTrouve ? lieu.commune : (texteDuPlan(proprietes, 'COMMUNE') || lieu.commune),
+                quartier: dossierTrouve ? '' : texteDuPlan(proprietes, 'QUARTIER'),
                 suffixe: lecture.suffixe || base?.suffixe || sauve?.suffixe || '',
                 slt_service_rendu: dossier?.slt_service_rendu || '',
                 txt_etat_cession: dossier?.txt_etat_cession || '',
@@ -2117,8 +2171,10 @@ async function geojsonDuFormulaire() {
         if (form.value[ext]) fd.append(ext, form.value[ext]);
     });
     fd.append('srid', form.value.srid || '4326');
-    const { data } = await axios.post('/api/plan/previsualiser', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' } });
+    const { data } = await axios.post('/api/plan/previsualiser', fd);
+    if (data?.anneau_ouvert) {
+        toast.error(data.message);
+    }
     return normaliserGeojson(data);
 }
 
@@ -3058,6 +3114,10 @@ onBeforeUnmount(() => {
                                     <span class="font-semibold text-primary-txt text-right">{{ selectedInfo.data.txt_lotissement || '—' }}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-3 py-1.5 border-b border-primary-only/70">
+                                    <span class="font-medium text-primary-txt">Titre mère</span>
+                                    <span class="font-semibold text-primary-txt text-right">{{ selectedInfo.data.txt_titre_mere || '—' }}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3 py-1.5 border-b border-primary-only/70">
                                     <span class="font-medium text-primary-txt">Titulaire</span>
                                     <span class="font-semibold text-primary-txt text-right">{{ selectedInfo.data.titulaire || '—' }}</span>
                                 </div>
@@ -3076,6 +3136,10 @@ onBeforeUnmount(() => {
                                 <div class="flex items-center justify-between gap-3 py-1.5 border-b border-primary-only/70">
                                     <span class="font-medium text-primary-txt">Commune</span>
                                     <span class="font-semibold text-primary-txt text-right">{{ selectedInfo.data.commune || '—' }}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3 py-1.5 border-b border-primary-only/70">
+                                    <span class="font-medium text-primary-txt">Quartier</span>
+                                    <span class="font-semibold text-primary-txt text-right">{{ selectedInfo.data.quartier || '—' }}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-3 py-1.5 border-b border-primary-only/70">
                                     <span class="font-medium text-primary-txt">Service rendu</span>

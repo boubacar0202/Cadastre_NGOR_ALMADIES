@@ -14,7 +14,7 @@ class CourrierPdfController extends Controller
         if (
             str_contains($path, '..')
             || str_starts_with($path, '/')
-            || ! preg_match('#^(courrierarrivee|courrierdepart)/.+\.pdf$#i', $path)
+            || ! preg_match('#^(courrierarrivee|courrierdepart|scanne-morcellement)/.+\.pdf$#i', $path)
         ) {
             abort(404);
         }

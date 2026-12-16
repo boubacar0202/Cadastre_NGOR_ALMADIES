@@ -130,7 +130,7 @@ class InstancearriveeController extends Controller
         $this->filtrerContient($query, 'txt_numdossier', $request->input('txt_numdossier'));
         $this->filtrerMois($query, $request->input('mois'));
         $this->filtrerAnnee($query, $request->input('annee'));
-        $this->filtrerContient($query, 'txt_numTitreFoncier', $request->input('numeroTF'));
+        $this->filtrerContient($query, ['txt_numTitreFoncier', 'txt_numTitreMere'], $request->input('numeroTF'));
         $this->filtrerContient($query, 'txt_NICAD', $request->input('numNICAD'));
         $this->filtrerContient($query, 'txt_numLot', $request->input('numLot'));
         $this->filtrerContient($query, 'txt_prenomNom', $request->input('prenom'));
@@ -184,13 +184,27 @@ class InstancearriveeController extends Controller
         $query->whereYear('dt_datearrivee', (int) $annee);
     }
 
-    private function filtrerContient(Builder $query, string $colonne, mixed $valeur): void
+    private function filtrerContient(Builder $query, string|array $colonnes, mixed $valeur): void
     {
         $valeur = trim((string) $valeur);
         if ($valeur === '') {
             return;
         }
 
-        $query->where($colonne, 'like', '%' . addcslashes($valeur, '%_\\') . '%');
+        $motif = '%' . addcslashes($valeur, '%_\\') . '%';
+        $colonnes = array_values((array) $colonnes);
+
+        if (count($colonnes) < 2) {
+            $query->where($colonnes[0], 'like', $motif);
+
+            return;
+        }
+
+        $query->where(function (Builder $sousRequete) use ($colonnes, $motif) {
+            foreach ($colonnes as $index => $colonne) {
+                $methode = $index === 0 ? 'where' : 'orWhere';
+                $sousRequete->{$methode}($colonne, 'like', $motif);
+            }
+        });
     }
 }

@@ -28,6 +28,7 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MutationController;
 use App\Http\Controllers\ParametreController;
 use App\Http\Controllers\RechercheAvanceeController;
+use App\Http\Controllers\ScanneMorcellementController;
 use App\Http\Controllers\PlanController;  
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\ShapefileController;
@@ -69,7 +70,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 
 Route::middleware('auth')->group(function () {
     Route::get('/storage/{path}', [CourrierPdfController::class, 'show'])
-        ->where('path', 'courrier(arrivee|depart)/.*')
+        ->where('path', '(courrier(arrivee|depart)|scanne-morcellement)/.*')
         ->name('courrier.pdf');
 
     // ✅ Profile
@@ -245,6 +246,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/chart', [ParametreController::class, 'chart'])->name('parametre.chart');
         Route::get('/evaluation-user', [TraitementDossierController::class, 'evaluation'])->name('parametre.evaluation.user');
         Route::get('/recherche-avancee', [RechercheAvanceeController::class, 'create'])->name('parametre.rechercheAvancee.create');
+
+        Route::get('/scanne-morcellement', [ScanneMorcellementController::class, 'create'])->name('parametre.scanneMorcellement.create');
+        Route::post('/scanne-morcellement', [ScanneMorcellementController::class, 'store'])->name('parametre.scanneMorcellement.store');
+        Route::get('/scanne-morcellement/{scanneMorcellement}/edit', [ScanneMorcellementController::class, 'edit'])->name('parametre.scanneMorcellement.edit');
+        Route::put('/scanne-morcellement/{scanneMorcellement}', [ScanneMorcellementController::class, 'update'])->name('parametre.scanneMorcellement.update');
+        Route::delete('/scanne-morcellement/{scanneMorcellement}', [ScanneMorcellementController::class, 'destroy'])->name('parametre.scanneMorcellement.destroy');
 
         // Recueil de textes
         Route::get('/service/create', [ServiceController::class, 'create'])->name('parametre.service.create');

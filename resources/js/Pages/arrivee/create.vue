@@ -218,7 +218,7 @@ watch(
             designation === 'Réquisition DSCOS' || designation === 'Tribunal' || designation === 'Litiges' || designation === 'Demande de Cession définitive' || 
             designation === 'Demande d\'évaluation' || designation === 'Demande de Cession définitive a Titre Gratuit' || designation === 'Demande de Régularisation par voie de Bail' || 
             designation === 'Demande d\'attestation du Cadastre' || designation === 'Réceptions de lotissements' || designation === 'Demande de CIC' || 
-            designation === 'Duplication de CIC' || designation === 'Demande de Titre foncier' || designation === 'Autorisation de morceler') &&
+            designation === 'Duplication de CIC' || designation === 'Demande de Titre foncier' || designation === 'Autorisation de morceler' || designation === 'Réctification de Limites') &&
             typecourrier !== "BE";
     }
 );
@@ -232,7 +232,7 @@ const designationsParCategorie = {
         'Réquisition DSCOS', 'Tribunal', 'Litiges','Demande de situation foncière', 'Demande de Cession définitive', 'Demande d\'évaluation',
         'Demande de Cession définitive a Titre Gratuit', 'Demande de Régularisation par voie de Bail', 'Demande d\'attestation du Cadastre', 
         'Réceptions de lotissements', 'Demande de CIC', 'Duplication de CIC', 'Demande de Titre foncier', 
-        'Autorisation de morceler', 'Notes de services',
+        'Autorisation de morceler', 'Notes de services', 'Réctification de Limites',
     ],
     'Convocation - Invitation': ['Réunion', 'Audience Publique', 'Alerte', 'Visite de site', 
         'Rencontre', 'Randonnée', 'Marche', 'Session', 'Congré', 'Cérémonie', 'Inauguration',
