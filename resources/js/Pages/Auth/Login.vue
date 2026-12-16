@@ -58,7 +58,7 @@ onMounted(() => {
                 </Link>
                 <Link
                     href="/"
-                    class="inline-flex shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary-form"
+                    class="inline-flex shrink-0 rounded-xl border border-primary-only px-4 py-2.5 text-sm text-primary transition hover:bg-primary-form text-center"
                 >
                     Retour à l'accueil
                 </Link>
@@ -68,7 +68,8 @@ onMounted(() => {
         <main class="mx-auto grid w-full max-w-6xl flex-1 content-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,26rem)] lg:items-center lg:gap-12 lg:py-12">
             <section class="hidden lg:block">
                 <h1 class="text-4xl font-bold leading-tight tracking-tight text-primary sm:text-5xl">
-                    Cadastre de Ngor Almadies
+                    <center>BUREAU<br></center>
+                    <center>Cadastre de Ngor Almadies</center>
                 </h1>
                 <p class="mt-4 max-w-xl text-base leading-relaxed">
                     Centre des services fiscaux de Ngor Almadies. Connectez-vous pour enregistrer les dossiers, suivre les courriers
@@ -84,8 +85,8 @@ onMounted(() => {
             </section>
 
             <section class="mx-auto w-full max-w-md rounded-3xl border border-primary-only bg-white p-6 shadow-[0_18px_40px_rgba(97,49,4,0.1)] sm:p-8">
-                <h2 class="text-2xl font-bold text-primary">Connexion</h2>
-                <p class="mt-1 text-sm">Cadastre de Ngor Almadies. Accès réservé au personnel du centre.</p>
+                <h2 class="text-2xl font-bold text-primary"><center>Connexion</center></h2>
+                <p class="mt-1 text-sm"><center>Accès réservé au personnel du Bureau.</center></p>
 
                 <div
                     v-if="status"

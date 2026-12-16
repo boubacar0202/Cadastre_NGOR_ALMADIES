@@ -66,13 +66,13 @@ const services = [
                         <Link
                             v-if="canRegister"
                             :href="route('register')"
-                            class="hidden rounded-xl px-4 py-2.5 text-sm font-semibold text-primary-txt transition hover:bg-primary-form sm:inline-flex"
+                            class="hidden rounded-xl border border-primary-only px-4 py-2.5 text-sm text-primary-txt transition hover:bg-primary-form sm:inline-flex"
                         >
                             S'inscrire
                         </Link>
                         <Link
                             :href="route('login')"
-                            class="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-primary-dark"
+                            class="rounded-xl border border-primary-only bg-primary px-4 py-2.5 text-sm text-white shadow-md transition hover:bg-primary-dark"
                         >
                             Se connecter
                         </Link>
@@ -85,7 +85,8 @@ const services = [
             <section class="grid min-h-0 flex-1 content-center items-center gap-4 py-3 lg:grid-cols-2 lg:gap-8 lg:py-4">
                 <div class="min-w-0">
                     <h1 class="text-3xl font-bold leading-tight tracking-tight text-primary sm:text-4xl">
-                        Cadastre de Ngor Almadies
+                        <center>BUREAU<br></center>
+                        <center>Cadastre de Ngor Almadies</center>
                     </h1>
                     <p class="mt-2 max-w-xl text-sm leading-relaxed sm:text-base">
                         Centre des services fiscaux de Ngor Almadies. Programme de gestion de la base de données MB-1. Enregistrez les dossiers,
@@ -136,6 +137,7 @@ const services = [
         </main>
 
         <footer class="w-full shrink-0 border-t border-primary/20 bg-primary px-4 py-2.5 text-center text-xs text-primary-form sm:text-sm">
+            <p class="font-semibold tracking-wide text-white">Direction Générale des Impôts et des Domaines</p>
             <p class="font-semibold tracking-wide text-white">Centre des services fiscaux de Ngor Almadies</p>
             <p class="mt-1">Cadastre de Ngor Almadies — Programme de gestion de base de données MB-1</p>
         </footer>
